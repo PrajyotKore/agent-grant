@@ -1,6 +1,12 @@
-# agent-grant (`v1.0.0`)
+<p align="center">
+  <img src="https://raw.githubusercontent.com/PrajyotKore/agent-grant/main/assets/logo.png" alt="agent-grant logo" width="128" />
+</p>
 
-Zero-dependency **delegated capability grants**, **drop-in MCP/A2A policy gates**, **stateless OIDC grant broker + revocation**, and **Ed25519 hash-chained action receipts** for AI agents.
+<h1 align="center">agent-grant (<code>v1.0.0</code>)</h1>
+
+<p align="center">
+  Zero-dependency <strong>delegated capability grants</strong>, <strong>drop-in MCP/A2A policy gates</strong>, <strong>stateless OIDC grant broker + revocation</strong>, and <strong>Ed25519 hash-chained action receipts</strong> for AI agents.
+</p>
 
 ## Why This Exists
 
