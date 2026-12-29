@@ -8,6 +8,13 @@
   Zero-dependency <strong>delegated capability grants</strong>, <strong>drop-in MCP/A2A policy gates</strong>, <strong>stateless OIDC grant broker + revocation</strong>, and <strong>Ed25519 hash-chained action receipts</strong> for AI agents.
 </p>
 
+
+## Architecture
+
+<p align="center">
+  <img src="assets/architecture.png" alt="agent-grant capability delegation and signed audit trail architecture" width="100%" />
+</p>
+
 ## Why This Exists
 
 Protocols like MCP and A2A standardize *capability* (how agents discover and invoke tools), not *restraint* (who authorized an action across multi-hop agent chains, how to narrow permissions per hop, how to pause for human approval, how to revoke mid-run, and how to prove afterward what actually executed).
