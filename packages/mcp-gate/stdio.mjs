@@ -3,6 +3,7 @@ import { spawn } from 'node:child_process';
 import path from 'node:path';
 import readline from 'node:readline';
 import { fileURLToPath } from 'node:url';
+import { parseJsonStrict } from '../core/index.mjs';
 import {
   loadGateRuntime,
   makeJsonRpcError,
@@ -104,9 +105,9 @@ export function createStdioGate({
     if (!line.trim()) return;
     let parsed;
     try {
-      parsed = JSON.parse(line);
-    } catch {
-      output.write(JSON.stringify(makeJsonRpcError(null, -32700, 'Parse error')) + '\n');
+      parsed = parseJsonStrict(line);
+    } catch (err) {
+      output.write(JSON.stringify(makeJsonRpcError(null, -32700, `Parse error: ${err.message}`)) + '\n');
       return;
     }
 

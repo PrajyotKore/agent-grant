@@ -9,10 +9,11 @@ export const GENESIS_HASH = 'sha256:' + '0'.repeat(64);
  * Stores receipts as JSONL so auditors can verify offline with no running service.
  */
 export class ReceiptLedger {
-  constructor({ filePath, gateKeyPair }) {
+  constructor({ filePath, gateKeyPair, backend = null }) {
     this.filePath = filePath;
     this.gateKeyPair = gateKeyPair;
-    if (filePath) {
+    this.backend = backend;
+    if (!this.backend && filePath) {
       fs.mkdirSync(path.dirname(filePath), { recursive: true });
       if (!fs.existsSync(filePath)) {
         fs.writeFileSync(filePath, '', 'utf8');
@@ -22,10 +23,17 @@ export class ReceiptLedger {
   }
 
   readAll() {
+    if (this.backend) return this.backend.readAll();
     if (!this.filePath) return [...this.inMemory];
     const raw = fs.readFileSync(this.filePath, 'utf8').trim();
     if (!raw) return [];
     return raw.split('\n').map((line) => JSON.parse(line));
+  }
+
+  exportJsonl() {
+    if (this.backend?.exportJsonl) return this.backend.exportJsonl();
+    const all = this.readAll();
+    return all.map((rc) => JSON.stringify(rc)).join('\n') + (all.length ? '\n' : '');
   }
 
   append({
@@ -37,6 +45,7 @@ export class ReceiptLedger {
     responsePayload,
     decision,
     reason,
+    approverId = null,
     ts = new Date().toISOString(),
   }) {
     const existing = this.readAll();
@@ -58,10 +67,13 @@ export class ReceiptLedger {
       reason,
       ts,
       gate_id: this.gateKeyPair.kid,
+      ...(approverId ? { approver_id: approverId } : {}),
     };
     receipt.gate_sig = signObject(receipt, this.gateKeyPair.privateKey, 'gate_sig');
 
-    if (this.filePath) {
+    if (this.backend) {
+      this.backend.appendReceipt(receipt);
+    } else if (this.filePath) {
       fs.appendFileSync(this.filePath, JSON.stringify(receipt) + '\n', 'utf8');
     } else {
       this.inMemory.push(receipt);

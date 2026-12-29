@@ -33,6 +33,7 @@
     "reason": { "type": "string" },
     "ts": { "type": "string", "format": "date-time" },
     "gate_id": { "type": "string" },
+    "approver_id": { "type": "string" },
     "gate_sig": { "type": "string", "description": "ed25519:<base64> signature over canonical receipt without gate_sig" }
   },
   "additionalProperties": false

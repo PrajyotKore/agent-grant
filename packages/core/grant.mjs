@@ -60,6 +60,7 @@ export function mintGrant({
   aud,
   allow,
   deny = [],
+  requireApproval = [],
   constraints = {},
   ttlSeconds = 900,
   now = Math.floor(Date.now() / 1000),
@@ -78,6 +79,7 @@ export function mintGrant({
     aud,
     allow: [...allow],
     deny: [...deny],
+    ...(requireApproval.length > 0 ? { require_approval: [...requireApproval] } : {}),
     constraints: structuredClone(constraints),
     iat: now,
     exp: now + ttlSeconds,
@@ -90,13 +92,14 @@ export function mintGrant({
 /**
  * Attenuate a parent grant for a downstream agent.
  * Enforces monotonic narrowing: child cannot widen scopes, drop denies,
- * loosen constraints, change sub/aud, or extend exp.
+ * drop require_approval rules, loosen constraints, change sub/aud, or extend exp.
  */
 export function attenuateGrant({
   parentGrant,
   delegateActor,
   allow,
   deny = [],
+  requireApproval = [],
   constraints,
   exp,
   issuerKeyPair,
@@ -107,6 +110,8 @@ export function attenuateGrant({
   }
   const nextAllow = allow ?? [...parentGrant.allow];
   const nextDeny = Array.from(new Set([...parentGrant.deny, ...deny]));
+  const parentApproval = parentGrant.require_approval ?? [];
+  const nextRequireApproval = Array.from(new Set([...parentApproval, ...requireApproval]));
   const nextConstraints = constraints ? structuredClone(constraints) : structuredClone(parentGrant.constraints);
   const nextExp = exp !== undefined ? exp : parentGrant.exp;
 
@@ -115,6 +120,9 @@ export function attenuateGrant({
   }
   if (!preservesDenyRules(parentGrant.deny, nextDeny)) {
     throw new Error('Attenuation rejected: child dropped inherited deny rule');
+  }
+  if (!preservesDenyRules(parentApproval, nextRequireApproval)) {
+    throw new Error('Attenuation rejected: child dropped inherited require_approval rule');
   }
   if (!areConstraintsAttenuated(parentGrant.constraints, nextConstraints)) {
     throw new Error('Attenuation rejected: child loosened parent constraints');
@@ -133,6 +141,7 @@ export function attenuateGrant({
     aud: parentGrant.aud,
     allow: nextAllow,
     deny: nextDeny,
+    ...(nextRequireApproval.length > 0 ? { require_approval: nextRequireApproval } : {}),
     constraints: nextConstraints,
     iat: now,
     exp: nextExp,
@@ -145,7 +154,7 @@ export function attenuateGrant({
 /**
  * Verify an ordered grant chain from [rootGrant, ..., leafGrant].
  * Checks Ed25519 signatures, parent hash linkage, monotonic attenuation,
- * expiration, audience match, and optional revocation set.
+ * clock-skew tolerance on iat, expiration, audience match, and revocation set.
  */
 export function verifyGrantChain({
   chain,
@@ -153,6 +162,7 @@ export function verifyGrantChain({
   expectedAud,
   revokedGrantIds = new Set(),
   now = Math.floor(Date.now() / 1000),
+  maxClockSkewSeconds = 30,
 }) {
   if (!Array.isArray(chain) || chain.length === 0) {
     return { valid: false, error: 'Grant chain is empty' };
@@ -171,6 +181,15 @@ export function verifyGrantChain({
     if (revokedSet.has(grant.grant_id) || (grant.parent_grant_id && revokedSet.has(grant.parent_grant_id))) {
       const revokedId = revokedSet.has(grant.grant_id) ? grant.grant_id : grant.parent_grant_id;
       return { valid: false, error: `Grant revoked: ${revokedId}` };
+    }
+    if (typeof grant.iat !== 'number' || typeof grant.exp !== 'number') {
+      return { valid: false, error: `Invalid timestamps on grant ${grant.grant_id}` };
+    }
+    if (grant.exp < grant.iat) {
+      return { valid: false, error: `Grant exp precedes iat: ${grant.grant_id}` };
+    }
+    if (grant.iat > now + maxClockSkewSeconds) {
+      return { valid: false, error: `Grant iat is in the future: ${grant.grant_id}` };
     }
     if (grant.exp <= now) {
       return { valid: false, error: `Grant expired: ${grant.grant_id}` };
@@ -199,6 +218,9 @@ export function verifyGrantChain({
       }
       if (!preservesDenyRules(parent.deny, grant.deny)) {
         return { valid: false, error: `Deny rule dropped at ${grant.grant_id}` };
+      }
+      if (!preservesDenyRules(parent.require_approval ?? [], grant.require_approval ?? [])) {
+        return { valid: false, error: `Approval rule dropped at ${grant.grant_id}` };
       }
       if (!areConstraintsAttenuated(parent.constraints, grant.constraints)) {
         return { valid: false, error: `Constraint loosening detected at ${grant.grant_id}` };

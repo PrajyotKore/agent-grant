@@ -1,8 +1,9 @@
 import crypto from 'node:crypto';
+import { parseJsonStrict } from '../core/index.mjs';
 
 function decodeBase64UrlJson(segment) {
   const json = Buffer.from(segment, 'base64url').toString('utf8');
-  return JSON.parse(json);
+  return parseJsonStrict(json);
 }
 
 function toVerifyKeyObject(keyInput) {

@@ -13,10 +13,11 @@
   "exports": {
     ".": "./packages/core/index.mjs",
     "./mcp-gate": "./packages/mcp-gate/index.mjs",
-    "./broker": "./packages/broker/index.mjs"
+    "./broker": "./packages/broker/index.mjs",
+    "./ledger": "./packages/ledger/index.mjs"
   },
   "scripts": {
-    "test": "node --test packages/core/test/*.test.mjs packages/mcp-gate/test/*.test.mjs packages/broker/test/*.test.mjs",
+    "test": "node --test packages/core/test/*.test.mjs packages/mcp-gate/test/*.test.mjs packages/broker/test/*.test.mjs packages/ledger/test/*.test.mjs",
     "demo": "node examples/two-hop-mcp-demo/demo.mjs",
     "cli": "node packages/cli/agent-grant.mjs"
   }

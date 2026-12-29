@@ -4,22 +4,31 @@ import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { mintGrant } from '../core/index.mjs';
+import { DEFAULT_MAX_PAYLOAD_BYTES, mintGrant, parseJsonStrict } from '../core/index.mjs';
 import { loadPersistentKeyRing } from './keys.mjs';
 import { verifyJwt } from './oidc.mjs';
 import { RevocationStore } from './revocations.mjs';
 
-function readJsonBody(req) {
+function readJsonBody(req, maxBytes = DEFAULT_MAX_PAYLOAD_BYTES) {
   return new Promise((resolve, reject) => {
     const chunks = [];
-    req.on('data', (c) => chunks.push(c));
+    let total = 0;
+    req.on('data', (c) => {
+      total += c.length;
+      if (total > maxBytes) {
+        req.destroy();
+        reject(new Error(`Payload size exceeds limit of ${maxBytes} bytes`));
+        return;
+      }
+      chunks.push(c);
+    });
     req.on('end', () => {
       const text = Buffer.concat(chunks).toString('utf8').trim();
       if (!text) return resolve({});
       try {
-        resolve(JSON.parse(text));
-      } catch {
-        reject(new Error('Invalid JSON request body'));
+        resolve(parseJsonStrict(text, { maxBytes }));
+      } catch (err) {
+        reject(new Error(`Invalid JSON request body: ${err.message}`));
       }
     });
     req.on('error', reject);
@@ -134,6 +143,7 @@ export function createBrokerServer({
         }
 
         const { aud, actor, allow, deny = [], constraints = {} } = body;
+        const requireApproval = body.require_approval ?? body.requireApproval ?? [];
         if (!aud || !actor?.id || !actor?.role || !Array.isArray(allow) || allow.length === 0) {
           sendJson(res, 400, {
             error: 'Request must include aud, actor{id, role}, and non-empty allow[]',
@@ -155,6 +165,7 @@ export function createBrokerServer({
           aud,
           allow,
           deny,
+          requireApproval,
           constraints,
           ttlSeconds,
           now,

@@ -26,6 +26,7 @@
     "aud": { "type": "string", "description": "Target MCP server, API, or agent audience URI" },
     "allow": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
     "deny": { "type": "array", "items": { "type": "string" } },
+    "require_approval": { "type": "array", "items": { "type": "string" } },
     "constraints": {
       "type": "object",
       "properties": {

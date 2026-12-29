@@ -9,6 +9,7 @@ import { mapToolCall } from './mapper.mjs';
 
 const DEFAULT_SENSITIVE_META_KEYS = new Set([
   'agent_grant',
+  'approval_token',
   'authorization',
   'token',
   'access_token',
@@ -157,6 +158,10 @@ export class McpPolicyProxy {
     }
 
     const grantChain = extractGrantChain(message, options.fallbackGrantChain);
+    const approvalToken =
+      message?.params?._meta?.approval_token ??
+      message?._meta?.approval_token ??
+      null;
     const toolName = message.params?.name ?? '';
     const toolArgs = message.params?.arguments ?? {};
     const { action, params } = mapToolCall(this.config, toolName, toolArgs);
@@ -165,6 +170,7 @@ export class McpPolicyProxy {
       grantChain,
       action,
       params,
+      approvalToken,
       handler: async () => forwardFn(sanitized),
     });
 

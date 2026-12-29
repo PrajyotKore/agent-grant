@@ -4,6 +4,10 @@ import https from 'node:https';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
+  DEFAULT_MAX_PAYLOAD_BYTES,
+  parseJsonStrict,
+} from '../core/index.mjs';
+import {
   DEFAULT_SENSITIVE_HEADERS,
   loadGateRuntime,
   makeJsonRpcError,
@@ -11,10 +15,19 @@ import {
   stripSensitiveTokens,
 } from './proxy.mjs';
 
-function readBody(req) {
+function readBody(req, maxBytes = DEFAULT_MAX_PAYLOAD_BYTES) {
   return new Promise((resolve, reject) => {
     const chunks = [];
-    req.on('data', (chunk) => chunks.push(chunk));
+    let total = 0;
+    req.on('data', (chunk) => {
+      total += chunk.length;
+      if (total > maxBytes) {
+        req.destroy();
+        reject(new Error(`Payload size exceeds limit of ${maxBytes} bytes`));
+        return;
+      }
+      chunks.push(chunk);
+    });
     req.on('end', () => resolve(Buffer.concat(chunks)));
     req.on('error', reject);
   });
@@ -134,13 +147,28 @@ export function createHttpGateServer({
         return;
       }
 
-      const rawBody = await readBody(req);
+      let rawBody;
+      try {
+        rawBody = await readBody(req);
+      } catch (err) {
+        const errPayload = Buffer.from(
+          JSON.stringify(makeJsonRpcError(null, -32700, err.message)),
+          'utf8'
+        );
+        res.writeHead(413, {
+          'content-type': 'application/json',
+          'content-length': String(errPayload.length),
+        });
+        res.end(errPayload);
+        return;
+      }
+
       let parsed;
       try {
-        parsed = JSON.parse(rawBody.toString('utf8'));
-      } catch {
+        parsed = parseJsonStrict(rawBody.toString('utf8'));
+      } catch (err) {
         const errPayload = Buffer.from(
-          JSON.stringify(makeJsonRpcError(null, -32700, 'Parse error')),
+          JSON.stringify(makeJsonRpcError(null, -32700, `Parse error: ${err.message}`)),
           'utf8'
         );
         res.writeHead(400, {
