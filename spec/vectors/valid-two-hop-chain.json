@@ -1,0 +1,83 @@
+{
+  "name": "valid-two-hop-chain",
+  "description": "Valid root grant attenuated to a narrower two-hop worker grant.",
+  "now": 1767000060,
+  "expectedAud": "mcp://finance-db",
+  "trustedKeys": {
+    "broker_acme": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEArUnid6IdLAVpcZ1gngvCEktT58Ds+wCc/epY/ApdpW0=\n-----END PUBLIC KEY-----\n",
+    "agent_orchestrator": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEAWasLTNQOx356H5uidQO8heCruWFZ9uxwLmHhr4Au6LI=\n-----END PUBLIC KEY-----\n"
+  },
+  "chain": [
+    {
+      "version": "0.1",
+      "grant_id": "gr_c948f8d9ea725e1a",
+      "parent_grant_id": null,
+      "parent_sig_sha256": null,
+      "sub": "user:alice@acme.io",
+      "act": [
+        {
+          "id": "agent:orchestrator",
+          "role": "planner"
+        }
+      ],
+      "aud": "mcp://finance-db",
+      "allow": [
+        "db.query:*"
+      ],
+      "deny": [
+        "db.query:drop",
+        "db.export:*"
+      ],
+      "constraints": {
+        "max_rows": 500,
+        "allowed_tables": [
+          "invoices_2026",
+          "vendors"
+        ]
+      },
+      "iat": 1767000000,
+      "exp": 1767000600,
+      "issuer": "broker_acme",
+      "sig": "ed25519:JSuXza8AML/XHiReRmkSP0asGUB9o68SX2inboXz9SHK+tWBFM6ytdvOT6T3hiE7PuXaleD545UJsk6gpYxUAw=="
+    },
+    {
+      "version": "0.1",
+      "grant_id": "gr_65b444987f6d8f46",
+      "parent_grant_id": "gr_c948f8d9ea725e1a",
+      "parent_sig_sha256": "sha256:592d394087ffe7749eaa15bd6c09eee23911c111709dc8a17321c9330c01ba66",
+      "sub": "user:alice@acme.io",
+      "act": [
+        {
+          "id": "agent:orchestrator",
+          "role": "planner"
+        },
+        {
+          "id": "agent:sql-worker",
+          "role": "reader"
+        }
+      ],
+      "aud": "mcp://finance-db",
+      "allow": [
+        "db.query:select"
+      ],
+      "deny": [
+        "db.query:drop",
+        "db.export:*"
+      ],
+      "constraints": {
+        "max_rows": 50,
+        "allowed_tables": [
+          "invoices_2026"
+        ]
+      },
+      "iat": 1767000010,
+      "exp": 1767000300,
+      "issuer": "agent_orchestrator",
+      "sig": "ed25519:2AQLmqjgsjpe5DFVtcIPtmzHB9j9Thm0/EoSbKKc8aelG49s1oMs4gM4Palfd+BFlcRhttyYdKV29GiH3eRWDg=="
+    }
+  ],
+  "expected": {
+    "valid": true,
+    "leafGrantId": "gr_65b444987f6d8f46"
+  }
+}

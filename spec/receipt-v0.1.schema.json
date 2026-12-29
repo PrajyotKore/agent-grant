@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://agent-grant.org/schemas/receipt-v0.1.schema.json",
+  "title": "AgentGrant Signed Action Receipt v0.1",
+  "type": "object",
+  "required": [
+    "version",
+    "receipt_id",
+    "prev_hash",
+    "grant_id",
+    "sub",
+    "actor_chain",
+    "action",
+    "request_sha256",
+    "response_sha256",
+    "decision",
+    "reason",
+    "ts",
+    "gate_id",
+    "gate_sig"
+  ],
+  "properties": {
+    "version": { "const": "0.1" },
+    "receipt_id": { "type": "string" },
+    "prev_hash": { "type": "string", "pattern": "^sha256:[a-f0-9]{64}$" },
+    "grant_id": { "type": "string" },
+    "sub": { "type": "string" },
+    "actor_chain": { "type": "array", "items": { "type": "string" }, "minItems": 2 },
+    "action": { "type": "string" },
+    "request_sha256": { "type": "string", "pattern": "^sha256:[a-f0-9]{64}$" },
+    "response_sha256": { "type": "string", "pattern": "^sha256:[a-f0-9]{64}$" },
+    "decision": { "enum": ["ALLOW", "DENY"] },
+    "reason": { "type": "string" },
+    "ts": { "type": "string", "format": "date-time" },
+    "gate_id": { "type": "string" },
+    "gate_sig": { "type": "string", "description": "ed25519:<base64> signature over canonical receipt without gate_sig" }
+  },
+  "additionalProperties": false
+}

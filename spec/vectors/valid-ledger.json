@@ -1,0 +1,54 @@
+{
+  "name": "valid-ledger",
+  "description": "Valid two-receipt hash-chained and Ed25519-signed ledger.",
+  "trustedGateKeys": {
+    "mcp_gate_finance": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEAhG8R9khTc7XFd3XaIFDH0qgfOoKFbbSlLMbYeV0wuks=\n-----END PUBLIC KEY-----\n"
+  },
+  "receipts": [
+    {
+      "version": "0.1",
+      "receipt_id": "rc_ec813d7eabd02a48",
+      "prev_hash": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+      "grant_id": "gr_65b444987f6d8f46",
+      "sub": "user:alice@acme.io",
+      "actor_chain": [
+        "user:alice@acme.io",
+        "agent:orchestrator",
+        "agent:sql-worker"
+      ],
+      "action": "db.query:select",
+      "request_sha256": "sha256:03338abc339d089f119fa466db994021dca217aa23058d09a24ef6168a595ff0",
+      "response_sha256": "sha256:c9d9df82528c63427c075236d005bf301f57acdfaf8d02bcf1899610085add37",
+      "decision": "ALLOW",
+      "reason": "Grant verified and constraints satisfied",
+      "ts": "2025-12-29T09:21:00.000Z",
+      "gate_id": "mcp_gate_finance",
+      "gate_sig": "ed25519:j9t6BnCs7pdU3VXkSgMpT6SoJJzEMQtaMcWcd/dU1AC/iK5Ypfvs19vUS3bfSTpqYzj8PR/1TWWhWu2CvEoMAA=="
+    },
+    {
+      "version": "0.1",
+      "receipt_id": "rc_50194857e298deb3",
+      "prev_hash": "sha256:32034dbaaf8b75f3783ee0d5837d7a7e618dcb683df119e5003ee26afb34dc5e",
+      "grant_id": "gr_65b444987f6d8f46",
+      "sub": "user:alice@acme.io",
+      "actor_chain": [
+        "user:alice@acme.io",
+        "agent:orchestrator",
+        "agent:sql-worker"
+      ],
+      "action": "db.query:drop",
+      "request_sha256": "sha256:c810b9df9cd5a30847348a5c691ff27c21bf35f673020a4aa683f06837c6a2f6",
+      "response_sha256": "sha256:79ab5c9ed0cd5bf91d120d5e1f93a773abf6f9b66b6450501ea8bb28329815ab",
+      "decision": "DENY",
+      "reason": "Action denied by explicit deny rule: db.query:drop",
+      "ts": "2025-12-29T09:21:05.000Z",
+      "gate_id": "mcp_gate_finance",
+      "gate_sig": "ed25519:lv3Y/Ifr73MIpPV3xxgo109g3KmKwZHNvbieGW8v1wy2DaJhVFqdcoB6pBPxDvD+tU6RRbZTT1uaqNJJpT/wCA=="
+    }
+  ],
+  "expected": {
+    "valid": true,
+    "count": 2,
+    "head_hash": "sha256:4d12027002a5e3c361714eea83a1d11f18cfd317984f557ea2df99d89e203f84"
+  }
+}

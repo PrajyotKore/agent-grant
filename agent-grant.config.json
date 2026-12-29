@@ -1,0 +1,29 @@
+{
+  "aud": "mcp://finance-db",
+  "defaultToolAction": "mcp.tool:{{tool}}",
+  "tools": {
+    "query_sql": {
+      "mode": "sql",
+      "sqlArg": "sql",
+      "actionPrefix": "db.query"
+    },
+    "execute_sql": {
+      "mode": "sql",
+      "sqlArg": "query",
+      "actionPrefix": "db.query"
+    },
+    "export_csv": {
+      "action": "db.export:csv",
+      "paramMap": {
+        "table": "table",
+        "limit": "limit"
+      }
+    },
+    "github_create_pr": {
+      "action": "repo.pr:create",
+      "paramMap": {
+        "repo": "repo"
+      }
+    }
+  }
+}
