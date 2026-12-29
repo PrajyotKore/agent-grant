@@ -9,7 +9,7 @@
 2. Run both runnable demos:
    ```bash
    npm run demo
-   node examples/a2a-delegation-demo/demo.mjs
+   npm run demo:a2a
    ```
 3. Run Python SDK native vector & decorator tests:
    ```bash
@@ -18,19 +18,20 @@
    ```
 4. Verify GitHub Actions CI is green across Ubuntu, macOS, and Windows (Node 18, 20, 22).
 
-## Publishing Packages
+## Automated Publishing via GitHub Actions (Recommended)
 
-1. **Tag the release**:
-   ```bash
-   git tag -a v1.0.0 -m "agent-grant v1.0.0"
-   git push origin v1.0.0
-   ```
-2. **Publish to npm**:
-   ```bash
-   npm publish --access public
-   ```
-3. **Publish Python SDK to PyPI**:
-   ```bash
-   python -m build sdks/python
-   python -m twine upload sdks/python/dist/*
-   ```
+[release.yml](../.github/workflows/release.yml) runs automatically when you push a `v*` tag (or trigger **Actions -> Release -> Run workflow** manually):
+
+1. **npm (`publish-npm` job)**:
+   - **Option A (Granular Access Token)**: Add an `NPM_TOKEN` repository secret under **Settings -> Secrets and variables -> Actions**.
+   - **Option B (Trusted Publishing OIDC, no secret needed)**: On `npmjs.com`, add GitHub Actions (`PrajyotKore/agent-grant`, workflow `release.yml`) as a Trusted Publisher for your package.
+2. **PyPI (`publish-pypi` job)**:
+   - Always builds the `sdks/python` wheel/sdist and saves it as a workflow artifact.
+   - Publishes automatically if either `PYPI_API_TOKEN` secret is set or repository variable `PYPI_TRUSTED_PUBLISHING` is set to `true`.
+
+To trigger a release from git:
+
+```bash
+git tag -a v1.0.0 -m "agent-grant v1.0.0"
+git push origin v1.0.0
+```

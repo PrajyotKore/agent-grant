@@ -8,7 +8,7 @@
     "node": ">=18.0.0"
   },
   "bin": {
-    "agent-grant": "./packages/cli/agent-grant.mjs"
+    "agent-grant": "packages/cli/agent-grant.mjs"
   },
   "exports": {
     ".": "./packages/core/index.mjs",
