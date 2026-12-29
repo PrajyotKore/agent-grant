@@ -18,7 +18,7 @@
     "./a2a": "./packages/a2a/index.mjs"
   },
   "scripts": {
-    "test": "node --test packages/core/test/*.test.mjs packages/mcp-gate/test/*.test.mjs packages/broker/test/*.test.mjs packages/ledger/test/*.test.mjs packages/a2a/test/*.test.mjs",
+    "test": "node scripts/run-tests.mjs",
     "demo": "node examples/two-hop-mcp-demo/demo.mjs",
     "demo:a2a": "node examples/a2a-delegation-demo/demo.mjs",
     "cli": "node packages/cli/agent-grant.mjs"
