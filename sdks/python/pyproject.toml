@@ -8,11 +8,18 @@ version = "1.0.0"
 description = "Delegated capability grants, policy gates, and Ed25519 hash-chained action receipts for MCP and A2A AI agents."
 readme = "../../README.md"
 license = { text = "Apache-2.0" }
+authors = [{ name = "Prajyot Kore" }]
 requires-python = ">=3.10"
 dependencies = [
   "cryptography>=42.0.0",
 ]
 keywords = ["mcp", "a2a", "ai-agents", "authorization", "ed25519", "audit-ledger"]
+
+[project.urls]
+Homepage = "https://github.com/PrajyotKore/agent-grant"
+Repository = "https://github.com/PrajyotKore/agent-grant"
+Issues = "https://github.com/PrajyotKore/agent-grant/issues"
+Changelog = "https://github.com/PrajyotKore/agent-grant/blob/main/CHANGELOG.md"
 
 [tool.setuptools.packages.find]
 where = ["."]

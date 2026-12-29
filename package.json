@@ -4,6 +4,26 @@
   "description": "Delegated capability grants, policy gates, and Ed25519 hash-chained action receipts for MCP and A2A AI agents.",
   "type": "module",
   "license": "Apache-2.0",
+  "author": "Prajyot Kore",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/PrajyotKore/agent-grant.git"
+  },
+  "homepage": "https://github.com/PrajyotKore/agent-grant#readme",
+  "bugs": {
+    "url": "https://github.com/PrajyotKore/agent-grant/issues"
+  },
+  "keywords": [
+    "mcp",
+    "a2a",
+    "ai-agents",
+    "authorization",
+    "capability-grants",
+    "ed25519",
+    "policy-gate",
+    "audit-ledger",
+    "ocsf"
+  ],
   "engines": {
     "node": ">=18.0.0"
   },
@@ -17,6 +37,15 @@
     "./ledger": "./packages/ledger/index.mjs",
     "./a2a": "./packages/a2a/index.mjs"
   },
+  "files": [
+    "packages/**/*.mjs",
+    "!packages/**/test/**",
+    "spec/*.schema.json",
+    "agent-grant.config.json",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md"
+  ],
   "scripts": {
     "test": "node scripts/run-tests.mjs",
     "demo": "node examples/two-hop-mcp-demo/demo.mjs",

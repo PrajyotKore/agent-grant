@@ -9,6 +9,9 @@ import {
   exportOcsf,
 } from '../core/index.mjs';
 
+const pkg = JSON.parse(
+  fs.readFileSync(new URL('../../package.json', import.meta.url), 'utf8')
+);
 const [, , cmd, ...args] = process.argv;
 
 function getFlag(name, fallback = undefined) {
@@ -18,7 +21,7 @@ function getFlag(name, fallback = undefined) {
 }
 
 function usage() {
-  console.log(`agent-grant v0.1.0 — Delegated capability grants & signed receipts
+  console.log(`agent-grant v${pkg.version} — Delegated capability grants & signed receipts
 
 Commands:
   keygen --kid <id> --out <keyfile.json>

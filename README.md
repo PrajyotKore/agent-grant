@@ -13,22 +13,67 @@ Protocols like MCP and A2A standardize *capability* (how agents discover and inv
 - **Stateless OIDC grant broker & CRL (`packages/broker`):** Exchange verified OIDC/JWTs for short-lived root grants, publish active/rotated public keys via `/.well-known/agent-grant-keys.json`, and revoke active worker chains mid-run via signed CRLs (`GET /revocations`).
 - **Human approval pause & tamper-evident ledger (`packages/ledger`):** Pause high-risk writes on `require_approval` until a signed webhook approval arrives, persist receipts in JSONL or SQLite (`node:sqlite`), anchor Merkle root checkpoints, and export OCSF (`class_uid: 6003`) events for SIEMs.
 
-## Quick Start (Zero `npm install` Required)
+## Installation
 
-Requires Node.js >= 18.0.0.
+### Node.js (`>= 18.0.0`, zero runtime dependencies)
 
 ```bash
-npm test
-npm run demo
-npm run demo:a2a
+npm install agent-grant
 ```
 
-## Python SDK (`sdks/python/`)
+```js
+import {
+  generateKeyPair,
+  mintGrant,
+  attenuateGrant,
+  PolicyGate,
+  ReceiptLedger,
+  verifyLedgerChain,
+} from 'agent-grant';
 
-Install the native Python SDK (`cryptography>=42.0.0`):
+const brokerKey = generateKeyPair('broker_1');
+const orchKey = generateKeyPair('orch_1');
+const gateKey = generateKeyPair('gate_1');
+
+const root = mintGrant({
+  sub: 'user:alice@acme.io',
+  actor: { id: 'agent:orchestrator', role: 'planner' },
+  aud: 'mcp://finance-db',
+  allow: ['db.query:*'],
+  deny: ['db.query:drop'],
+  constraints: { max_rows: 500, allowed_tables: ['invoices_2026', 'vendors'] },
+  issuerKeyPair: brokerKey,
+});
+
+const worker = attenuateGrant({
+  parentGrant: root,
+  delegateActor: { id: 'agent:sql-worker', role: 'reader' },
+  allow: ['db.query:select'],
+  constraints: { max_rows: 50, allowed_tables: ['invoices_2026'] },
+  issuerKeyPair: orchKey,
+});
+
+const ledger = new ReceiptLedger({ gateKeyPair: gateKey });
+const gate = new PolicyGate({
+  aud: 'mcp://finance-db',
+  trustedKeys: { [brokerKey.kid]: brokerKey.publicKey, [orchKey.kid]: orchKey.publicKey },
+  ledger,
+});
+
+const allowed = await gate.execute({
+  grantChain: [root, worker],
+  action: 'db.query:select',
+  params: { table: 'invoices_2026', limit: 10 },
+  handler: async () => ({ rows: [{ invoice_id: 'INV-101' }] }),
+});
+console.log(allowed.allowed, allowed.receipt.receipt_id);
+console.log(verifyLedgerChain(ledger.readAll(), { [gateKey.kid]: gateKey.publicKey }));
+```
+
+### Python (`>= 3.10`)
 
 ```bash
-pip install ./sdks/python
+pip install agent-grant
 ```
 
 ```python
@@ -41,6 +86,16 @@ trusted = {broker_key["kid"]: broker_key["publicKey"], orch_key["kid"]: orch_key
 @require_grant(action="db.query:select", trusted_keys=trusted, aud="mcp://finance-db")
 def query_invoices(table: str, limit: int = 10):
     return {"table": table, "limit": limit}
+```
+
+## Run Tests & Demos From Source
+
+```bash
+git clone https://github.com/PrajyotKore/agent-grant.git
+cd agent-grant
+npm test
+npm run demo
+npm run demo:a2a
 ```
 
 ## CLI Usage
@@ -79,6 +134,7 @@ node packages/cli/agent-grant.mjs delegate \
 - [Wiring Receipts into SIEMs via OCSF (`class_uid: 6003`)](docs/siem-ocsf-receipts.md)
 - [Threat Model](docs/threat-model.md)
 - [Release Checklist (`v1.0.0`)](docs/releasing.md)
+- [Changelog](CHANGELOG.md)
 
 ## Repository Layout
 
