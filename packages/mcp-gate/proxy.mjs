@@ -4,6 +4,7 @@ import {
   PolicyGate,
   ReceiptLedger,
 } from '../core/index.mjs';
+import { loadPersistentGateKey } from '../broker/keys.mjs';
 import { mapToolCall } from './mapper.mjs';
 
 const DEFAULT_SENSITIVE_META_KEYS = new Set([
@@ -108,8 +109,14 @@ export function loadGateRuntime({
     ? JSON.parse(fs.readFileSync(keysPath, 'utf8'))
     : {};
   const trustedKeys = rawKeys.publicKeys ?? rawKeys;
-  const gateKeyPair = gateKeyPath
-    ? JSON.parse(fs.readFileSync(gateKeyPath, 'utf8'))
+  const hasEnvGateKey =
+    process.env.AGENT_GRANT_GATE_KEYS_JSON ||
+    process.env.AGENT_GRANT_GATE_KEY_JSON ||
+    process.env.AGENT_GRANT_GATE_KEY_FILE ||
+    process.env.AGENT_GRANT_GATE_PRIVATE_KEY;
+
+  const gateKeyPair = gateKeyPath || hasEnvGateKey
+    ? loadPersistentGateKey({ keyPath: gateKeyPath })
     : generateKeyPair('mcp_gate');
 
   const ledger = new ReceiptLedger({
