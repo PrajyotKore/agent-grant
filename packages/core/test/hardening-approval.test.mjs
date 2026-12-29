@@ -182,6 +182,7 @@ test('require_approval is monotonically inherited and pauses execution until sig
       true
     );
   } finally {
+    webhookServer.closeAllConnections?.();
     webhookServer.close();
   }
 });
@@ -287,6 +288,7 @@ test('hardening rejects duplicate JSON keys, oversized payloads, future iat, and
     assert.equal(dupJson.error.code, -32700);
     assert.match(dupJson.error.message, /Duplicate JSON key/);
   } finally {
+    httpGate.closeAllConnections?.();
     httpGate.close();
   }
 });

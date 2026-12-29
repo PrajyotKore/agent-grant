@@ -13,7 +13,7 @@ for (const pkg of fs.readdirSync(packagesDir, { withFileTypes: true })) {
   if (!fs.existsSync(testDir)) continue;
   for (const entry of fs.readdirSync(testDir, { withFileTypes: true })) {
     if (entry.isFile() && entry.name.endsWith('.test.mjs')) {
-      testFiles.push(path.join('packages', pkg.name, 'test', entry.name));
+      testFiles.push(['packages', pkg.name, 'test', entry.name].join('/'));
     }
   }
 }

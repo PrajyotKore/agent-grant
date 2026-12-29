@@ -269,6 +269,7 @@ test('broker OIDC-to-grant exchange, JWKS discovery, and mid-run CRL revocation 
       true
     );
   } finally {
+    brokerServer.closeAllConnections?.();
     brokerServer.close();
     fs.rmSync(tmpDir, { recursive: true, force: true });
   }

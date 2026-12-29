@@ -220,6 +220,7 @@ export function createWebhookApprovalHandler({
       return await waitPromise;
     } finally {
       clearTimeout(timer);
+      callbackServer.closeAllConnections?.();
       callbackServer.close();
     }
   };

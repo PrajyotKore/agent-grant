@@ -312,7 +312,9 @@ test('HTTP MCP gate proxies authorized calls, strips sensitive tokens/headers, a
       true
     );
   } finally {
+    gateServer.closeAllConnections?.();
     gateServer.close();
+    upstreamServer.closeAllConnections?.();
     upstreamServer.close();
   }
 });
