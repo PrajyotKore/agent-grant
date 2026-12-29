@@ -1,6 +1,6 @@
 {
   "name": "agent-grant",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "description": "Delegated capability grants, policy gates, and Ed25519 hash-chained action receipts for MCP and A2A AI agents.",
   "type": "module",
   "license": "Apache-2.0",
@@ -14,11 +14,13 @@
     ".": "./packages/core/index.mjs",
     "./mcp-gate": "./packages/mcp-gate/index.mjs",
     "./broker": "./packages/broker/index.mjs",
-    "./ledger": "./packages/ledger/index.mjs"
+    "./ledger": "./packages/ledger/index.mjs",
+    "./a2a": "./packages/a2a/index.mjs"
   },
   "scripts": {
-    "test": "node --test packages/core/test/*.test.mjs packages/mcp-gate/test/*.test.mjs packages/broker/test/*.test.mjs packages/ledger/test/*.test.mjs",
+    "test": "node --test packages/core/test/*.test.mjs packages/mcp-gate/test/*.test.mjs packages/broker/test/*.test.mjs packages/ledger/test/*.test.mjs packages/a2a/test/*.test.mjs",
     "demo": "node examples/two-hop-mcp-demo/demo.mjs",
+    "demo:a2a": "node examples/a2a-delegation-demo/demo.mjs",
     "cli": "node packages/cli/agent-grant.mjs"
   }
 }

@@ -1,16 +1,17 @@
-# agent-grant (v0.1.0 MVP)
+# agent-grant (`v1.0.0`)
 
-Zero-dependency **delegated capability grants**, **policy gate enforcement**, and **Ed25519 hash-chained action receipts** for MCP and A2A AI agents.
+Zero-dependency **delegated capability grants**, **drop-in MCP/A2A policy gates**, **stateless OIDC grant broker + revocation**, and **Ed25519 hash-chained action receipts** for AI agents.
 
 ## Why This Exists
 
-Protocols like MCP and A2A standardize *capability* (how agents discover and invoke tools), not *restraint* (who authorized an action across multi-hop agent chains, how to narrow permissions per hop, how to revoke mid-run, and how to prove afterward what actually executed).
+Protocols like MCP and A2A standardize *capability* (how agents discover and invoke tools), not *restraint* (who authorized an action across multi-hop agent chains, how to narrow permissions per hop, how to pause for human approval, how to revoke mid-run, and how to prove afterward what actually executed).
 
-`agent-grant` fills that layer with standard cryptography (`Ed25519` + `SHA-256` via Node 18's built-in `node:crypto`):
+`agent-grant` fills that layer with standard cryptography (`Ed25519` + `SHA-256`):
 
-- **Monotonic delegated grants:** Child agents can only *narrow* `allow` scopes, keep inherited `deny` rules, tighten parameter `constraints` (`max_rows`, `allowed_tables`, `max_spend_usd`, `allowed_repos`), and keep the same or earlier `exp`.
-- **PolicyGate middleware:** Verifies the entire grant chain, enforces deny-over-allow rules and parameter constraints, checks revocations, and blocks unauthorized writes before the tool handler runs.
-- **Tamper-evident proof ledger:** Every `ALLOW` and `DENY` decision produces an Ed25519-signed receipt linked by `prev_hash` (`sha256:...`) in append-only JSONL, verifiable offline with OCSF export support.
+- **Monotonic delegated grants:** Child agents can only *narrow* `allow` scopes, keep inherited `deny` and `require_approval` rules, tighten parameter `constraints` (`max_rows`, `allowed_tables`, `max_spend_usd`, `allowed_repos`), and keep the same or earlier `exp`.
+- **Drop-in MCP & A2A gates (`packages/mcp-gate`, `packages/a2a`):** Intercept `stdio` and Streamable HTTP MCP `tools/call` traffic or A2A `tasks/send` envelopes, enforce `PolicyGate` checks, strip sensitive tokens before forwarding upstream, and block unauthorized calls before execution.
+- **Stateless OIDC grant broker & CRL (`packages/broker`):** Exchange verified OIDC/JWTs for short-lived root grants, publish active/rotated public keys via `/.well-known/agent-grant-keys.json`, and revoke active worker chains mid-run via signed CRLs (`GET /revocations`).
+- **Human approval pause & tamper-evident ledger (`packages/ledger`):** Pause high-risk writes on `require_approval` until a signed webhook approval arrives, persist receipts in JSONL or SQLite (`node:sqlite`), anchor Merkle root checkpoints, and export OCSF (`class_uid: 6003`) events for SIEMs.
 
 ## Quick Start (Zero `npm install` Required)
 
@@ -19,6 +20,27 @@ Requires Node.js >= 18.0.0.
 ```bash
 npm test
 npm run demo
+npm run demo:a2a
+```
+
+## Python SDK (`sdks/python/`)
+
+Install the native Python SDK (`cryptography>=42.0.0`):
+
+```bash
+pip install ./sdks/python
+```
+
+```python
+from agent_grant import generate_key_pair, mint, attenuate, require_grant
+
+broker_key = generate_key_pair("broker_py")
+orch_key = generate_key_pair("orch_py")
+trusted = {broker_key["kid"]: broker_key["publicKey"], orch_key["kid"]: orch_key["publicKey"]}
+
+@require_grant(action="db.query:select", trusted_keys=trusted, aud="mcp://finance-db")
+def query_invoices(table: str, limit: int = 10):
+    return {"table": table, "limit": limit}
 ```
 
 ## CLI Usage
@@ -51,13 +73,24 @@ node packages/cli/agent-grant.mjs delegate \
   --out worker-chain.json
 ```
 
+## Documentation
+
+- [Protect a SQLite or Postgres MCP Server in 5 Minutes](docs/protect-sql-mcp-server.md)
+- [Wiring Receipts into SIEMs via OCSF (`class_uid: 6003`)](docs/siem-ocsf-receipts.md)
+- [Threat Model](docs/threat-model.md)
+- [Release Checklist (`v1.0.0`)](docs/releasing.md)
+
 ## Repository Layout
 
-- `spec/` — JSON Schema v0.1 definitions for grants and signed receipts.
-- `packages/core/` — Crypto, grant mint/attenuate/verify, PolicyGate, and ReceiptLedger.
+- `spec/` — JSON Schema v0.1 definitions and canonical cross-language test vectors (`spec/vectors/`).
+- `packages/core/` — Crypto, strict JSON parser, secret redaction, grant mint/attenuate/verify, approval pause, PolicyGate, and ReceiptLedger.
+- `packages/mcp-gate/` — Drop-in `stdio` and Streamable HTTP reverse proxy for MCP servers.
+- `packages/broker/` — Persistent key loader, OIDC/JWT verifier, HTTP broker, and signed CRL revocation store.
+- `packages/ledger/` — JSONL + optional `node:sqlite` ledger backends and Merkle root checkpoints.
+- `packages/a2a/` — A2A `tasks/send` delegation and verification adapter.
 - `packages/cli/` — Standalone `agent-grant` CLI.
-- `examples/two-hop-mcp-demo/` — End-to-end two-hop delegation and receipt verification demo.
-- `sdks/python/` — Thin zero-dependency Python wrapper for verifying grants and ledgers.
+- `examples/` — Runnable MCP two-hop and A2A delegation demos.
+- `sdks/python/` — Native Python Ed25519 SDK + tool decorator + CLI wrapper.
 
 ## License
 

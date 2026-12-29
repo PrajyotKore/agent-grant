@@ -1,3 +1,35 @@
 from .client import AgentGrantCLI
+from .native import (
+    GENESIS_HASH,
+    PythonReceiptLedger,
+    attenuate,
+    canonical_json,
+    check_constraints,
+    generate_key_pair,
+    mint,
+    require_grant,
+    scope_matches,
+    sha256_hex,
+    sign_object,
+    verify_grant_chain,
+    verify_ledger_chain,
+    verify_object,
+)
 
-__all__ = ["AgentGrantCLI"]
+__all__ = [
+    "AgentGrantCLI",
+    "GENESIS_HASH",
+    "PythonReceiptLedger",
+    "attenuate",
+    "canonical_json",
+    "check_constraints",
+    "generate_key_pair",
+    "mint",
+    "require_grant",
+    "scope_matches",
+    "sha256_hex",
+    "sign_object",
+    "verify_grant_chain",
+    "verify_ledger_chain",
+    "verify_object",
+]
